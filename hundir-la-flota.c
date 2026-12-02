@@ -10,52 +10,66 @@ void colocarbarco (int tablero[12][12], int longitud, int idbarco) {
 // Se elige una casilla al azar stdlib.h y time.h (con srand(time(NULL) hace que sea aleatorio cada vez que se inicia)
 int x= rand() % 12;
 int y= rand() % 12;
+// Añadimos orientación horizontal o vertical
+int z= rand() % 2;
+char orientacion;
+
+if (z==0){
+    orientacion='h';
+} else {orientacion='v';
+}
+
+// Si ponemos el barco horizontal
+if (orientacion == 'h') {
 
 // Se comprueba que cabe horizontalmente hacia la derecha
-if (y+longitud<=12) {
-
-// y que las casillas propuestas no estén ocupadas ni tampoco las adyacentes
-for (int columna=y-1; columna<y+longitud+1; columna++) {
-// el if evita que si la celda está fuera de la matriz nos devuelva un error
-    if (columna>=0 && columna <12) {
-// Si la casilla es distinta de cero no vale así que tenemos que reiniciar la función con otra casilla random
-        if (tablero[x][columna]!=0) {
-            colocarbarco (tablero,longitud,idbarco);
-            return;
-        }
+    if (y+longitud<=12) {
+    // Se comprueba que en un rectángulo de protección no hay nada, sin salirse del tablero para no obtener error al comprobar
+        for (int columna=y-1; columna<y+longitud+1; columna++) {
+            for (int fila=x-1; fila<=x+1; fila++) {
+                if (columna>=0 && columna <12 && fila>=0 && fila <12) {
+                    // Si hay algo ocupado volvemos a generar otra casilla
+                    if (tablero[fila][columna]!=0) {
+                        colocarbarco (tablero,longitud,idbarco);
+                        return;
+                    }
+                }
+            }
+        }  
+    // Colocamos el barco
+    for (int m = y; m < y + longitud; m++) { 
+    tablero[x][m] = idbarco;
+    }   
+    } else {
+    // Se sale del tablero, elegimos otra casilla
+    colocarbarco (tablero,longitud,idbarco);
     }
-}
-
-// Se comprueba que no haya barcos adyacentes por abajo (incluidas diagonales) con la excepción de la última fila
-if (x<11) {for (int columna=y-1; columna<y+longitud+1; columna++) {
-    if (columna>=0 && columna <12){
-        if (tablero[x+1][columna]!=0) {
-            colocarbarco (tablero,longitud,idbarco);
-            return;
-        }
-    }
-}
-}
-
-// Se comprueba que no haya barcos adyacentes por arriba (incluidas diagonales) con la excepción de la primera fila
-if (x>0) {for (int columna=y-1; columna<y+longitud+1; columna++) {
-    if (columna>=0 && columna <12) {
-        if (tablero[x-1][columna]!=0) {
-            colocarbarco (tablero,longitud,idbarco);
-            return;
-        }
-    }
-}
-}
-
-for (int m = y; m < y + longitud; m++) { 
-    tablero[x][m] = idbarco; 
-};
+    // Si no, la orientacion es vertical
 } else {
-colocarbarco (tablero,longitud,idbarco);
+    // Se comprueba que cabe horizontalmente hacia abajo
+    if (x+longitud<=12) {
+    // Se comprueba que en un rectángulo de protección no hay nada, sin salirse del tablero para no obtener error al comprobar
+        for (int columna=y-1; columna<=y+1; columna++) {
+            for (int fila=x-1; fila<=x+longitud+1; fila++) {
+                if (columna>=0 && columna <12 && fila>=0 && fila <12) {
+                    // Si hay algo ocupado volvemos a generar otra casilla
+                    if (tablero[fila][columna]!=0) {
+                        colocarbarco (tablero,longitud,idbarco);
+                        return;
+                    }
+                }
+            }
+        }  
+    // Colocamos el barco
+    for (int n = x; n < x + longitud; n++) { 
+    tablero[n][y] = idbarco;
+    }   
+    } else {
+    // Se sale del tablero, elegimos otra casilla
+    colocarbarco (tablero,longitud,idbarco);
+    }
 }
 }
-
 
 int main () {
 
